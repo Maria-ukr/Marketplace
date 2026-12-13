@@ -1,6 +1,4 @@
 
-import { useQuery } from '@tanstack/react-query'
-import { fetchCategories } from './services/api'
 import heroImg from './assets/hero.png'
 import reactLogo from './assets/react.svg'
 import viteLogo from './assets/vite.svg'
@@ -8,11 +6,6 @@ import './App.css'
 import { Link } from '@tanstack/react-router'
 
 function App() {
-
-  const {data} = useQuery({
-    queryKey: ['categories'],
-    queryFn: fetchCategories,
-  });
 
   return (
     <>
@@ -27,12 +20,14 @@ function App() {
         </div>
         <nav className="menu">
           <ul>
-            {data?.categories?.map((cat: string) => (<li key={cat}>
-                <Link to={`/${cat}`} params={{category: cat}}>
-                  {cat}
-                </Link>
-              </li>))}
             <li>
+              <Link to='/catalog'>Catalog</Link>
+            </li>
+            <li>
+              <Link to='/about'>About</Link>
+            </li>
+            <li>
+              <Link to='/contacts'>Contacts</Link>
             </li>
           </ul>
         </nav>
