@@ -229,17 +229,6 @@ standard = [
 ]
 
 [[package]]
-name = "fastapi-app"
-version = "0.1.0"
-source = { editable = "." }
-dependencies = [
-    { name = "fastapi", extra = ["standard"] },
-]
-
-[package.metadata]
-requires-dist = [{ name = "fastapi", extras = ["standard"], specifier = ">=0.167.0" }]
-
-[[package]]
 name = "fastapi-cli"
 version = "0.0.34"
 source = { registry = "https://pypi.org/simple" }
@@ -1063,6 +1052,17 @@ sdist = { url = "https://files.pythonhosted.org/packages/0c/35/9e197be685a532adc
 wheels = [
     { url = "https://files.pythonhosted.org/packages/73/e0/613112f430dbb739b3e467ce4211092402f7dcd46f2c656ef2bbcdf136cb/sentry_sdk-3.1.0-py3-none-any.whl", hash = "sha256:9fb72ef170a4f59c82e7f4ff01232beefc0160c1cd0eca713c4dac4e0d2a0687", size = 482897, upload-time = "2026-12-10T09:07:43.418Z" },
 ]
+
+[[package]]
+name = "server"
+version = "0.1.0"
+source = { virtual = "." }
+dependencies = [
+    { name = "fastapi", extra = ["standard"] },
+]
+
+[package.metadata]
+requires-dist = [{ name = "fastapi", extras = ["standard"], specifier = ">=0.167.0" }]
 
 [[package]]
 name = "shellingham"
