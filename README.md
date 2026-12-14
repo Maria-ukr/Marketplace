@@ -13,9 +13,9 @@ Marketplace is a full-stack application with a FastAPI backend, React frontend, 
 
 ```text
 Marketplace/
-├── backend/           # FastAPI application
+├── server/           # FastAPI application
 ├── frontend/          # React application
-├── docker-compose.yml # Backend, frontend, and database services
+├── docker-compose.yml # Server, frontend, and database services
 ├── .env.example       # Environment variable template
 └── README.md
 ```
@@ -67,7 +67,7 @@ docker compose up -d
 | Service | URL |
 |---|---|
 | Frontend | http://localhost:5173 |
-| Backend API | http://localhost:8000 |
+| Backend API | http://localhost:8000/api |
 | Swagger documentation | http://localhost:8000/docs |
 | ReDoc documentation | http://localhost:8000/redoc |
 | Health check | http://localhost:8000/api/v1/health |
@@ -81,8 +81,8 @@ docker compose ps
 # Follow all logs
 docker compose logs -f
 
-# Follow backend logs
-docker compose logs -f backend
+# Follow server logs
+docker compose logs -f server
 
 # Restart services
 docker compose restart
@@ -101,27 +101,27 @@ Use `-v` only when you intentionally want a clean database.
 
 ## Database migrations
 
-Run migrations inside the backend container:
+Run migrations inside the server container:
 
 ```bash
-docker compose exec backend uv run alembic upgrade head
+docker compose exec server uv run alembic upgrade head
 ```
 
 After changing SQLAlchemy models, create and apply a migration:
 
 ```bash
-docker compose exec backend uv run alembic revision --autogenerate -m "describe the change"
-docker compose exec backend uv run alembic upgrade head
+docker compose exec server uv run alembic revision --autogenerate -m "describe the change"
+docker compose exec server uv run alembic upgrade head
 ```
 
 ## Development
 
-The Compose setup mounts `backend/` and `frontend/` into their containers. Backend reload and the Vite development server should reflect source changes automatically.
+The Compose setup mounts `server/` and `frontend/` into their containers. Backend reload and the Vite development server should reflect source changes automatically.
 
-Run backend tests:
+Run server tests:
 
 ```bash
-docker compose exec backend uv run pytest
+docker compose exec server uv run pytest
 ```
 
 ## Git and Docker ignore files
@@ -131,7 +131,7 @@ This project uses one Git repository at the Marketplace root. The root `.gitigno
 Each Docker build context has its own `.dockerignore`:
 
 ```text
-backend/.dockerignore
+server/.dockerignore
 frontend/.dockerignore
 ```
 
@@ -149,7 +149,7 @@ docker compose up
 Inspect individual service logs:
 
 ```bash
-docker compose logs backend
+docker compose logs server
 docker compose logs frontend
 docker compose logs postgres
 ```
