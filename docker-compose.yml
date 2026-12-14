@@ -5,10 +5,11 @@ services:
     working_dir: /app
     volumes:
       - ./server:/app
+      - /app/.venv
     ports:
       - "8000:8000"
     command: >
-      uv run unicorn app.main:app
+      uv run uvicorn main:app
       --host 0.0.0.0
       --port 8000
       --reload
