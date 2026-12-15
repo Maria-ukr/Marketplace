@@ -37,14 +37,23 @@ docker compose version
 Create a local environment file:
 
 ```bash
-cp .env.example .env
+Copy-Item .env.example .env
 ```
 
 Review `.env` before starting the application. Do not commit `.env`.
 
 ## Start the project
 
-From the repository root, run:
+On the first run, create the schema and seed the initial categories:
+
+```powershell
+docker compose up -d postgres
+docker compose run --rm server uv run alembic upgrade head
+docker compose run --rm server uv run python -m db.seed
+docker compose up
+```
+
+On later runs, start the complete stack from the repository root:
 
 ```bash
 docker compose up --build
@@ -106,6 +115,8 @@ Run migrations inside the server container:
 ```bash
 docker compose exec server uv run alembic upgrade head
 ```
+
+The API connects to PostgreSQL using the `DATABASE_URL` environment variable. Inside Compose, the database hostname is `postgres`; do not use `localhost` from the server container.
 
 After changing SQLAlchemy models, create and apply a migration:
 
