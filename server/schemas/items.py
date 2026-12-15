@@ -1,10 +1,16 @@
 
-from enum import StrEnum, IntEnum
+from enum import IntEnum
 from pydantic import BaseModel
 
-class Category(BaseModel):
-  id: int
+class CategoryBase(BaseModel):
   title: str
+
+class CategoryCreate(CategoryBase):
+  pass
+
+class Category(CategoryBase):
+  id: int
+  model_config = {"from_attributes": True}
 
 class Rating(IntEnum):
   oneStar = 1

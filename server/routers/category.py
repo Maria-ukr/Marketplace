@@ -1,39 +1,42 @@
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from fastapi import APIRouter, status, HTTPException
-from schemas.items import Category
-
-categories_db: list[dict] = [
-  {"id": "1", "title": "bpla"},
-  {"id": "2", "title": "nrk"},
-  {"id": "3", "title": "reb"},
-  {"id": "4", "title": "rer"},
-  {"id": "5", "title": "shi"},
-]
+from db.session import get_db
+from models.category import CategoryModel
+from schemas.items import Category, CategoryCreate
 
 router = APIRouter()
 
 
-class CatNotFoundException(Exception): ...
+class CatNotFoundException(Exception):
+  pass
 
-@router.get("/{category_name}")
-async def get_category(category_name: str) -> Category:
-  cat = {c["title"]: c for c in categories_db}.get(category_name)
-  if not cat:
+
+@router.get("/", response_model=list[Category])
+async def get_categories(db: AsyncSession = Depends(get_db)) -> list[CategoryModel]:
+  result = await db.execute(select(CategoryModel).order_by(CategoryModel.id))
+  return list(result.scalars().all())
+
+
+@router.get("/{category_name}", response_model=Category)
+async def get_category(category_name: str, db: AsyncSession = Depends(get_db)) -> CategoryModel:
+  result = await db.execute(select(CategoryModel).where(CategoryModel.title == category_name))
+  category = result.scalar_one_or_none()
+  if category is None:
     raise CatNotFoundException(f"Category - {category_name} - not found")
-  return cat
+  return category
 
-@router.get("/")
-async def get_categories():
-  print("Fetching categories...")
-  return {"categories": categories_db}
 
-@router.post("/", status_code=status.HTTP_201_CREATED)
-async def add_category(category: Category) -> Category:
-  categories_ids = {c["id"] for c in categories_db}
-  if str(category.id) in categories_ids:
-    raise HTTPException(status_code = 400, detail=f"Category with this id {category.id} already exists!",)
-
-  category_record = category.model_dump()
-  categories_db.append(category_record)
-  print(f"added new category - {category_record}")
-  return category_record
+@router.post("/", response_model=Category, status_code=status.HTTP_201_CREATED)
+async def add_category(category: CategoryCreate, db: AsyncSession = Depends(get_db)) -> CategoryModel:
+  category_model = CategoryModel(title=category.title)
+  db.add(category_model)
+  try:
+    await db.commit()
+  except IntegrityError:
+    await db.rollback()
+    raise HTTPException(status_code=400, detail=f"Category '{category.title}' already exists")
+  await db.refresh(category_model)
+  return category_model
