@@ -2,12 +2,9 @@
 from enum import StrEnum, IntEnum
 from pydantic import BaseModel
 
-class Category(StrEnum):
-  bpla = "bpla"
-  nrk = "nrk"
-  reb = "reb"
-  rer = "rer"
-  shi = "shi"
+class Category(BaseModel):
+  id: int
+  title: str
 
 class Rating(IntEnum):
   oneStar = 1
